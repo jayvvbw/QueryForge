@@ -7,7 +7,7 @@ A local search engine built with Python, Flask and MySQL
 - Auto complete using a trie
 - LRU Cache for repeated searches
 - Contains benchmark for speed testing
-- test dataset sample performance timings:
+- Test dataset - sample performance timings:
 - Brute force 170.050 ms
 - Indexed: 0.065 ms
 - Speedup: 2624x
