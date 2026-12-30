@@ -2,6 +2,7 @@ from flask import Blueprint, jsonify, request
 from search_engine.inverted_index import Invertedindex
 from search_engine.search import search
 from .database import connection
+from search_engine.trie import Trie
 
 bp = Blueprint("api",__name__)
 
@@ -19,6 +20,14 @@ def build_index():
     return index, docs
 
 index, docs = build_index()
+trie = Trie()
+for word in index.index:
+    trie.insert(word)
+
+@bp.get("/auto_complete")
+def auto_complete_route():
+    prefix = request.args.get("q","")
+    return jsonify(trie.auto_complete(prefix) if prefix else [])
 
 @bp.get("/search")
 def search_route():
