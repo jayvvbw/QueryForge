@@ -3,6 +3,7 @@ from search_engine.inverted_index import Invertedindex
 from search_engine.search import search
 from .database import connection
 from search_engine.trie import Trie
+from search_engine.cache import LRUCache
 
 bp = Blueprint("api",__name__)
 
@@ -29,11 +30,17 @@ def auto_complete_route():
     prefix = request.args.get("q","")
     return jsonify(trie.auto_complete(prefix) if prefix else [])
 
+cache = LRUCache()
+
 @bp.get("/search")
 def search_route():
-    query = request.args.get("q","")
-    results = [
-        {"id": doc_id, "title": docs[doc_id]["title"], "score": score}
-        for doc_id, score in search(index, query)
-    ]
+    query = request.args.get("q","").lower().strip()
+    results = cache.get(query)
+    if results is None:
+        results = [
+            {"id": doc_id, "title": docs[doc_id]["title"], "score": score}
+            for doc_id, score in search(index, query)
+        ]
+        cache.put(query,results)
+
     return jsonify(results)

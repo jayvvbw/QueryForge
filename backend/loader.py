@@ -12,7 +12,7 @@ def load(path):
             "INSERT IGNORE INTO documents (title, content) VALUES (%s,%s)", docs
         )
         connect.commit()
-        print(f"Added {cursor.rowcount} of {len(docs)} douments")
+        print(f"Added {cursor.rowcount} of {len(docs)} documents")
         cursor.close()
         connect.close()
 
